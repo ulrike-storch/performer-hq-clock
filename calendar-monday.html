@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendar</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#4949E9;--soft:#E4E4FC;--ink:#37352F;--muted:#B4B3AF;}
+  html,body{margin:0;background:transparent;font-family:'Inter',sans-serif;color:var(--ink);}
+  .cal{max-width:420px;margin:0 auto;padding:12px;box-sizing:border-box;}
+  .head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .title{font-family:'Oswald',sans-serif;font-weight:600;font-size:20px;letter-spacing:.05em;text-transform:uppercase;color:var(--blue);cursor:pointer;}
+  .nav{background:none;border:none;color:var(--blue);font-size:20px;cursor:pointer;width:32px;height:32px;border-radius:50%;}
+  .nav:hover{background:var(--soft);}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;}
+  .dow{font-family:'Oswald',sans-serif;font-size:12px;font-weight:500;letter-spacing:.06em;color:var(--blue);padding:4px 0;}
+  .d{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:13px;border-radius:50%;}
+  .d.out{color:var(--muted);}
+  .d.today{background:var(--blue);color:#fff;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="cal">
+  <div class="head"><button class="nav" id="prev">&#8249;</button><div class="title" id="title" title="Back to today"></div><button class="nav" id="next">&#8250;</button></div>
+  <div class="grid" id="grid"></div>
+</div>
+<script>
+  const MONDAY_START=true;
+  const names=MONDAY_START?['MON','TUE','WED','THU','FRI','SAT','SUN']:['SUN','MON','TUE','WED','THU','FRI','SAT'];
+  const months=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  const now=new Date();let y=now.getFullYear(),m=now.getMonth();
+  function render(){
+    document.getElementById('title').textContent=months[m]+' '+y;
+    const g=document.getElementById('grid');g.innerHTML='';
+    names.forEach(n=>{const e=document.createElement('div');e.className='dow';e.textContent=n;g.appendChild(e)});
+    let first=new Date(y,m,1).getDay();if(MONDAY_START)first=(first+6)%7;
+    const dim=new Date(y,m+1,0).getDate(),prev=new Date(y,m,0).getDate();
+    const cells=Math.ceil((first+dim)/7)*7;
+    for(let i=0;i<cells;i++){
+      const e=document.createElement('div');let n=i-first+1;e.className='d';
+      if(n<1){e.textContent=prev+n;e.classList.add('out')}else if(n>dim){e.textContent=n-dim;e.classList.add('out')}
+      else{e.textContent=n;if(n===now.getDate()&&m===now.getMonth()&&y===now.getFullYear())e.classList.add('today')}
+      g.appendChild(e);
+    }
+  }
+  document.getElementById('prev').onclick=()=>{m--;if(m<0){m=11;y--}render()};
+  document.getElementById('next').onclick=()=>{m++;if(m>11){m=0;y++}render()};
+  document.getElementById('title').onclick=()=>{y=now.getFullYear();m=now.getMonth();render()};
+  render();
+</script>
+</body>
+</html>

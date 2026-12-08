@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>30-Day Habit Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{--blue:#4949E9;--soft:#E4E4FC;--ink:#37352F;--muted:#9B9A97;}
+  html,body{margin:0;background:transparent;font-family:'Inter',sans-serif;color:var(--ink);}
+  .wrap{max-width:520px;margin:0 auto;padding:14px 12px;box-sizing:border-box;}
+  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0;outline:none;}
+  .count{font-family:'Oswald',sans-serif;font-size:16px;color:var(--blue);}
+  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;}
+  .day{aspect-ratio:1;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);
+       font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;
+       transition:background .15s,color .15s,transform .1s;padding:0;}
+  .day:hover{background:var(--soft);}
+  .day:active{transform:scale(.92);}
+  .day.done{background:var(--blue);color:#fff;}
+  .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:14px;overflow:hidden;}
+  .fill{height:100%;width:0;background:var(--blue);transition:width .25s;}
+  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);}
+  button.reset{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;}
+  button.reset:hover{background:var(--blue);color:#fff;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <h1 id="title" contenteditable="true" spellcheck="false">30-Day Habit Tracker</h1>
+    <div class="count" id="count">0/30</div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="bar"><div class="fill" id="fill"></div></div>
+  <div class="foot"><span>Click the title to rename your habit</span><button class="reset" id="reset">Reset</button></div>
+</div>
+<script>
+  const KEY='phq-habit-tracker', DAYS=30;
+  const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
+  const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
+  let state=load(); state.done=state.done||[];
+  const grid=document.getElementById('grid'),title=document.getElementById('title');
+  if(state.title)title.textContent=state.title;
+  function render(){
+    grid.innerHTML='';
+    for(let i=1;i<=DAYS;i++){
+      const b=document.createElement('button');b.className='day'+(state.done.includes(i)?' done':'');b.textContent=i;
+      b.onclick=()=>{state.done=state.done.includes(i)?state.done.filter(x=>x!==i):[...state.done,i];save(state);render();};
+      grid.appendChild(b);
+    }
+    document.getElementById('count').textContent=state.done.length+'/'+DAYS;
+    document.getElementById('fill').style.width=(state.done.length/DAYS*100)+'%';
+  }
+  title.addEventListener('input',()=>{state.title=title.textContent.trim();save(state);});
+  title.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();title.blur();}});
+  document.getElementById('reset').onclick=()=>{if(confirm('Clear all 30 days?')){state.done=[];save(state);render();}};
+  render();
+</script>
+</body>
+</html>
