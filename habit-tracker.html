@@ -9,9 +9,9 @@
   :root{--blue:#4949E9;--soft:#E4E4FC;--star:#FEC218;--ink:#37352F;--muted:#9B9A97;}
   html,body{margin:0;background:transparent;font-family:'Inter',sans-serif;color:var(--ink);}
   .wrap{max-width:380px;margin:0 auto;padding:14px 12px;box-sizing:border-box;}
-  .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+  .head{margin-bottom:12px;padding-right:44px;}
   h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0;outline:none;}
-  .count{font-family:'Oswald',sans-serif;font-size:16px;color:var(--blue);}
+  .count{white-space:nowrap;font-family:'Oswald',sans-serif;font-size:16px;color:var(--blue);}
   .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
   @media (max-width:300px){.grid{grid-template-columns:repeat(5,1fr);gap:8px;}h1{font-size:15px;}}
   .day{aspect-ratio:1;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);
@@ -23,9 +23,12 @@
   .day.done::before{content:'';position:absolute;inset:-6%;background:var(--star);
     clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
   .day.done::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:8%;color:var(--blue);font-size:.9em;font-weight:600;}
-  .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:14px;overflow:hidden;}
+  .prog{display:flex;align-items:center;gap:10px;margin-top:14px;}
+  .bar{flex:1;height:6px;border-radius:3px;background:var(--soft);overflow:hidden;}
   .fill{height:100%;width:0;background:var(--star);transition:width .25s;}
-  .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);}
+  .foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:11px;color:var(--muted);}
+  .logo{width:16px;height:16px;object-fit:contain;opacity:.85;}
+  .hint{flex:1;}
   button.reset{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;}
   button.reset:hover{background:var(--blue);color:#fff;}
   .party{position:fixed;inset:0;pointer-events:none;overflow:hidden;}
@@ -42,21 +45,21 @@
 <div class="wrap">
   <div class="head">
     <h1 id="title" contenteditable="true" spellcheck="false">30-Day Habit Tracker</h1>
-    <div class="count" id="count">0/30</div>
   </div>
   <div class="grid" id="grid"></div>
-  <div class="win" id="win">&#11088; 30 DAYS DONE! YOU DID IT! &#11088;</div>
-  <div class="bar"><div class="fill" id="fill"></div></div>
-  <div class="foot"><span>Click the title to rename your habit</span><button class="reset" id="reset">Reset</button></div>
+  <div class="win" id="win"></div>
+  <div class="prog"><div class="bar"><div class="fill" id="fill"></div></div><div class="count" id="count">0/30</div></div>
+  <div class="foot"><img src="sc-logo.png" alt="Selling Circus" class="logo" title="Selling Circus"><span class="hint">Click the title to rename</span><button class="reset" id="reset">Reset</button></div>
 </div>
 <div class="party" id="party"></div>
 <script>
-  const KEY='phq-habit-tracker', DAYS=30;
+  const DAYS=Math.min(60,Math.max(1,parseInt(new URLSearchParams(location.search).get('days'))||30));
+  const KEY='phq-habit-tracker'+(DAYS===30?'':'-'+DAYS);
   const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return {}}};
   const save=s=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}};
   let state=load(); state.done=state.done||[];
   const grid=document.getElementById('grid'),title=document.getElementById('title');
-  if(state.title)title.textContent=state.title;
+  title.textContent=state.title||(DAYS+'-Day Habit Tracker');
   function party(){const p=document.getElementById('party');const imgs=['star-pink-1.png','star-pink-2.png'];
     const h=document.createElement('img');h.src='heart-hands.png';h.className='hands';p.appendChild(h);setTimeout(()=>h.remove(),2700);
     for(let i=0;i<55;i++){const b=document.createElement('div');b.className='bit';b.style.left=Math.random()*100+'%';
@@ -72,7 +75,7 @@
     }
     document.getElementById('count').textContent=state.done.length+'/'+DAYS;
     document.getElementById('fill').style.width=(state.done.length/DAYS*100)+'%';
-    const full=state.done.length===DAYS;document.getElementById('win').classList.toggle('show',full);
+    const full=state.done.length===DAYS;document.getElementById('win').innerHTML='&#11088; '+DAYS+' DAYS DONE! YOU DID IT! &#11088;';document.getElementById('win').classList.toggle('show',full);
     if(full&&wasDone===false)party();wasDone=full;
   }
   title.addEventListener('input',()=>{state.title=title.textContent.trim();save(state);});
