@@ -13,6 +13,7 @@
   h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0;outline:none;}
   .count{font-family:'Oswald',sans-serif;font-size:16px;color:var(--blue);}
   .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;}
+  @media (max-width:420px){.grid{grid-template-columns:repeat(6,1fr);gap:6px;}h1{font-size:15px;}}
   .day{aspect-ratio:1;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);
        font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;
        transition:background .15s,color .15s,transform .1s;padding:0;}
