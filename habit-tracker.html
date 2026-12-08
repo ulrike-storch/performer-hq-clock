@@ -6,22 +6,25 @@
 <title>30-Day Habit Tracker</title>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <style>
-  :root{--blue:#4949E9;--soft:#E4E4FC;--ink:#37352F;--muted:#9B9A97;}
+  :root{--blue:#4949E9;--soft:#E4E4FC;--star:#FEC218;--ink:#37352F;--muted:#9B9A97;}
   html,body{margin:0;background:transparent;font-family:'Inter',sans-serif;color:var(--ink);}
-  .wrap{max-width:520px;margin:0 auto;padding:14px 12px;box-sizing:border-box;}
+  .wrap{max-width:380px;margin:0 auto;padding:14px 12px;box-sizing:border-box;}
   .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
   h1{font-family:'Oswald',sans-serif;font-weight:600;font-size:18px;letter-spacing:.04em;text-transform:uppercase;color:var(--blue);margin:0;outline:none;}
   .count{font-family:'Oswald',sans-serif;font-size:16px;color:var(--blue);}
-  .grid{display:grid;grid-template-columns:repeat(10,1fr);gap:8px;}
-  @media (max-width:420px){.grid{grid-template-columns:repeat(6,1fr);gap:6px;}h1{font-size:15px;}}
+  .grid{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;}
+  @media (max-width:300px){.grid{grid-template-columns:repeat(5,1fr);gap:8px;}h1{font-size:15px;}}
   .day{aspect-ratio:1;border-radius:50%;border:2px solid var(--blue);background:transparent;color:var(--blue);
-       font-family:'Inter',sans-serif;font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;justify-content:center;
+       font-family:'Oswald',sans-serif;font-size:clamp(13px,4.2vw,18px);font-weight:500;line-height:1;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center;
        transition:background .15s,color .15s,transform .1s;padding:0;}
   .day:hover{background:var(--soft);}
   .day:active{transform:scale(.92);}
-  .day.done{background:var(--blue);color:#fff;}
+  .day.done{border-color:transparent;background:transparent;color:transparent;}
+  .day.done::before{content:'';position:absolute;inset:-6%;background:var(--star);
+    clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);}
+  .day.done::after{content:attr(data-n);position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-top:8%;color:var(--blue);font-size:.9em;font-weight:600;}
   .bar{height:6px;border-radius:3px;background:var(--soft);margin-top:14px;overflow:hidden;}
-  .fill{height:100%;width:0;background:var(--blue);transition:width .25s;}
+  .fill{height:100%;width:0;background:var(--star);transition:width .25s;}
   .foot{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12px;color:var(--muted);}
   button.reset{background:none;border:1px solid var(--blue);color:var(--blue);border-radius:6px;padding:4px 12px;font-size:12px;cursor:pointer;font-family:'Inter',sans-serif;}
   button.reset:hover{background:var(--blue);color:#fff;}
@@ -47,7 +50,7 @@
   function render(){
     grid.innerHTML='';
     for(let i=1;i<=DAYS;i++){
-      const b=document.createElement('button');b.className='day'+(state.done.includes(i)?' done':'');b.textContent=i;
+      const b=document.createElement('button');b.className='day'+(state.done.includes(i)?' done':'');b.textContent=i;b.dataset.n=i;
       b.onclick=()=>{state.done=state.done.includes(i)?state.done.filter(x=>x!==i):[...state.done,i];save(state);render();};
       grid.appendChild(b);
     }
